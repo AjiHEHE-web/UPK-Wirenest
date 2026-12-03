@@ -7,7 +7,7 @@
         <title>@yield('title', 'WireNest AR')</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body x-data="{ menuOpen: false }" x-on:keydown.escape.window="menuOpen = false" class="storefront min-h-screen bg-cream text-ink">
+    <body x-data="{ menuOpen: false, scrolled: window.scrollY > 24 }" x-on:scroll.window.passive="scrolled = window.scrollY > 24" x-on:keydown.escape.window="menuOpen = false" class="storefront min-h-screen bg-cream text-ink">
         <a href="#main-content" class="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-ink">Lewati ke konten utama</a>
         @include('layouts.partials.storefront-navigation')
         <main id="main-content" class="min-h-[calc(100vh-9rem)]">

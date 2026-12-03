@@ -51,7 +51,3 @@ if (scannerOpenButton instanceof HTMLButtonElement) {
 if (document.querySelector('[data-ar-viewer]')) {
     import('./ar-viewer.js');
 }
-
-if (document.querySelector('[data-ar-marker-experience]')) {
-    import('./ar-marker.js');
-}

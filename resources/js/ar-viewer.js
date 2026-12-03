@@ -79,6 +79,9 @@ document.querySelectorAll('[data-ar-viewer]').forEach(async (viewer) => {
     let renderer;
     let modelContainer;
     let controls;
+    let reticle;
+    let activeSession;
+    let hitTestSource;
 
     try {
         const model = await loaderFor(viewer.dataset.modelFormat, viewer.dataset.modelUrl);
@@ -104,7 +107,7 @@ document.querySelectorAll('[data-ar-viewer]').forEach(async (viewer) => {
         }
 
         model.position.sub(center);
-        model.scale.setScalar(2.2 / longestSide);
+        model.scale.setScalar(0.6 / longestSide);
 
         modelContainer = new THREE.Group();
         modelContainer.add(model);
@@ -125,6 +128,7 @@ document.querySelectorAll('[data-ar-viewer]').forEach(async (viewer) => {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(stage.clientWidth, stage.clientHeight);
         renderer.xr.enabled = true;
+        renderer.xr.setReferenceSpaceType('local-floor');
         renderer.domElement.setAttribute('role', 'img');
         renderer.domElement.setAttribute('aria-label', `${viewer.dataset.modelFormat.toUpperCase()} model 3D interaktif. Geser untuk memutar dan cubit untuk memperbesar.`);
         renderer.domElement.className = 'absolute inset-0 h-full w-full touch-none';
@@ -134,6 +138,30 @@ document.querySelectorAll('[data-ar-viewer]').forEach(async (viewer) => {
         controls.enableDamping = true;
         controls.target.set(0, 0, 0);
         controls.update();
+
+        reticle = new THREE.Mesh(
+            new THREE.RingGeometry(0.12, 0.17, 32).rotateX(-Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: 0x4b6e55 }),
+        );
+        reticle.matrixAutoUpdate = false;
+        reticle.visible = false;
+        scene.add(reticle);
+
+        const controller = renderer.xr.getController(0);
+        controller.addEventListener('select', () => {
+            if (!reticle.visible) {
+                capability.textContent = 'Permukaan belum terdeteksi. Arahkan kamera ke permukaan datar dan tunggu penanda muncul.';
+
+                return;
+            }
+
+            modelContainer.position.setFromMatrixPosition(reticle.matrix);
+            modelContainer.quaternion.setFromRotationMatrix(reticle.matrix);
+            modelContainer.visible = true;
+            capability.textContent = 'Model sudah diletakkan dan akan tetap di posisi itu. Ketuk lagi pada titik lain untuk memindahkannya.';
+            console.info('[AR free] Model placed at the detected surface.');
+        });
+        scene.add(controller);
 
         const resize = () => {
             const width = stage.clientWidth;
@@ -155,19 +183,72 @@ document.querySelectorAll('[data-ar-viewer]').forEach(async (viewer) => {
         renderer.xr.addEventListener('sessionstart', () => {
             scene.background = null;
             renderer.setClearColor(0x000000, 0);
-            modelContainer.position.set(0, -0.75, -1.5);
+            modelContainer.visible = false;
+            reticle.visible = false;
             controls.enabled = false;
+            capability.textContent = 'Mencari permukaan datar untuk meletakkan model...';
+
+            const session = renderer.xr.getSession();
+
+            if (!session) {
+                return;
+            }
+
+            activeSession = session;
+            session.requestReferenceSpace('viewer')
+                .then((viewerSpace) => session.requestHitTestSource({ space: viewerSpace }))
+                .then((source) => {
+                    if (activeSession !== session) {
+                        source.cancel();
+
+                        return;
+                    }
+
+                    hitTestSource = source;
+                    capability.textContent = 'Arahkan kamera ke permukaan datar. Ketuk layar saat penanda muncul untuk meletakkan model.';
+                })
+                .catch((error) => {
+                    if (activeSession !== session) {
+                        return;
+                    }
+
+                    capability.textContent = 'Pelacakan permukaan gagal dimulai. Pastikan perangkat mendukung hit-test AR.';
+                    console.error('Gagal memulai hit-test AR.', error);
+                });
         });
 
         renderer.xr.addEventListener('sessionend', () => {
             scene.background = new THREE.Color(0xf3f1e8);
             renderer.setClearColor(0xf3f1e8, 1);
+            hitTestSource?.cancel();
+            hitTestSource = undefined;
+            activeSession = undefined;
+            reticle.visible = false;
             modelContainer.position.set(0, 0, 0);
+            modelContainer.quaternion.identity();
+            modelContainer.visible = true;
             controls.enabled = true;
         });
 
-        renderer.setAnimationLoop(() => {
+        renderer.setAnimationLoop((timestamp, frame) => {
             controls.update();
+
+            if (frame && hitTestSource) {
+                const referenceSpace = renderer.xr.getReferenceSpace();
+
+                if (referenceSpace) {
+                    const hitTestResults = frame.getHitTestResults(hitTestSource);
+                    const hitPose = hitTestResults[0]?.getPose(referenceSpace);
+
+                    if (hitPose) {
+                        reticle.visible = true;
+                        reticle.matrix.fromArray(hitPose.transform.matrix);
+                    } else {
+                        reticle.visible = false;
+                    }
+                }
+            }
+
             renderer.render(scene, camera);
         });
 
@@ -180,11 +261,12 @@ document.querySelectorAll('[data-ar-viewer]').forEach(async (viewer) => {
 
             try {
                 const session = await navigator.xr.requestSession('immersive-ar', {
-                    optionalFeatures: ['local-floor', 'hit-test'],
+                    requiredFeatures: ['hit-test'],
+                    optionalFeatures: ['local-floor'],
                 });
                 await renderer.xr.setSession(session);
             } catch (error) {
-                capability.textContent = 'Mode AR gagal dimulai. Periksa izin kamera dan dukungan perangkat.';
+                capability.textContent = 'Mode AR bebas memerlukan izin kamera dan perangkat yang mendukung pelacakan permukaan.';
                 console.error('Gagal memulai sesi AR.', error);
             } finally {
                 enterArButton.disabled = renderer.xr.isPresenting;
@@ -198,7 +280,7 @@ document.querySelectorAll('[data-ar-viewer]').forEach(async (viewer) => {
                 const isSupported = await navigator.xr.isSessionSupported('immersive-ar');
                 enterArButton.disabled = !isSupported;
                 capability.textContent = isSupported
-                    ? 'Putar model, atau buka kamera AR pada perangkat yang mendukung.'
+                    ? 'AR bebas tersedia. Arahkan kamera ke permukaan datar dan ketuk untuk meletakkan model.'
                     : 'Model 3D dapat diputar di sini. Mode AR belum didukung pada perangkat ini.';
             } catch (error) {
                 capability.textContent = 'Model 3D dapat diputar di sini. Dukungan AR tidak dapat diperiksa pada perangkat ini.';
