@@ -65,7 +65,7 @@
                 <nav aria-label="Kategori bunga" class="lg:justify-self-center">
                     <h2 class="text-lg font-semibold text-stone-900">Kategori Bunga</h2>
                     <ul class="mt-3 space-y-2 text-base text-stone-600">
-                        @foreach (['Lily', 'Tulip', 'Mawar', 'Matahari'] as $categoryName)
+                        @foreach (['Lily', 'Sepatu', 'Matahari'] as $categoryName)
                             <li><a href="{{ route('user.catalog.index', ['search' => $categoryName]) }}" class="transition hover:text-botanical-800">Bunga {{ $categoryName }}</a></li>
                         @endforeach
                     </ul>

@@ -13,10 +13,9 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['id_kategori' => '10000000-0000-4000-8000-000000000001', 'name' => 'Mawar'],
+            ['id_kategori' => '10000000-0000-4000-8000-000000000001', 'name' => 'Sepatu'],
             ['id_kategori' => '10000000-0000-4000-8000-000000000002', 'name' => 'Lily'],
             ['id_kategori' => '10000000-0000-4000-8000-000000000003', 'name' => 'Matahari'],
-            ['id_kategori' => '10000000-0000-4000-8000-000000000004', 'name' => 'Tulip'],
         ];
 
         foreach ($categories as $category) {
