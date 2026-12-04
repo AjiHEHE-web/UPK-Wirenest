@@ -17,12 +17,12 @@ use App\Http\Controllers\User\PaymentProofController as UserPaymentProofControll
 use App\Http\Controllers\User\ProfileController as UserProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (UserHomeController $homeController) {
+Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
 
-    return $homeController(request())->with('landingToast', 'Selamat datang di WireNest. Jelajahi buket pilihan kami.');
+    return view('pages.landing');
 })->name('landing');
 
 Route::get('/ar/{arModel}', [ArExperienceController::class, 'show'])
