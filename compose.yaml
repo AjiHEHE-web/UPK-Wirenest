@@ -5,6 +5,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       db:
         condition: service_healthy

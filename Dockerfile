@@ -41,7 +41,22 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 RUN a2enmod rewrite headers \
+    && printf '%s\n' \
+        'ServerTokens Prod' \
+        'ServerSignature Off' \
+        'TraceEnable Off' \
+        'Header always set X-Content-Type-Options "nosniff"' \
+        'Header always set X-Frame-Options "SAMEORIGIN"' \
+        'Header always set Referrer-Policy "strict-origin-when-cross-origin"' \
+        > /etc/apache2/conf-available/wirenest-security.conf \
+    && a2enconf wirenest-security \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf
+
+RUN printf '%s\n' \
+        'expose_php = Off' \
+        'display_errors = Off' \
+        'log_errors = On' \
+        > /usr/local/etc/php/conf.d/zz-security.ini
 
 WORKDIR /var/www/html
 
