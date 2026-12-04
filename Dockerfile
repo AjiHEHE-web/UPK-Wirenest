@@ -63,8 +63,6 @@ RUN composer dump-autoload --no-dev --optimize --no-interaction \
     && chmod -R ug+rwX storage bootstrap/cache database
 
 ENV APP_ENV=production \
-    APP_DEBUG=false \
-    DB_CONNECTION=sqlite \
-    DB_DATABASE=/var/www/html/database/database.sqlite
+    APP_DEBUG=false
 
 EXPOSE 80

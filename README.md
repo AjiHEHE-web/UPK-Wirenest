@@ -7,6 +7,32 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Deployment with Docker
+
+Docker Compose runs the Laravel app with MySQL. The app runs the existing Laravel migrations before Apache starts, and named volumes keep the database and uploaded files across container restarts.
+
+1. Copy `.env.example` to `.env`.
+2. Generate an application key:
+
+   ```sh
+   docker run --rm php:8.4-cli-alpine php -r 'echo "base64:".base64_encode(random_bytes(32)).PHP_EOL;'
+   ```
+
+   Put the printed value in `APP_KEY` in `.env`. Set strong, unique values for `DOCKER_DB_PASSWORD` and `DB_ROOT_PASSWORD`. Optionally set `APP_URL` and `APP_PORT`.
+3. Build and start the services:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+4. Check the migration status:
+
+   ```sh
+   docker compose exec app php artisan migrate:status
+   ```
+
+The app is available on port `8000` by default. Change `APP_PORT` in `.env` to use another host port. No seeders run automatically; run `docker compose exec app php artisan db:seed` only when you have configured the required seeder credentials.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
