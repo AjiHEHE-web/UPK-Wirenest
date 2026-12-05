@@ -40,8 +40,8 @@ class AdminUserSeeder extends Seeder
             'username' => $admin['username'],
             'no_hp' => $admin['no_hp'] ?? '',
             'alamat' => $admin['alamat'] ?? '',
-            'role' => 'admin',
         ]);
+        $user->role = 'admin';
 
         if ($passwordConfigured || $generatedPassword) {
             $user->password = Hash::make($password);
