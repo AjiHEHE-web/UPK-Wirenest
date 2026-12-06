@@ -56,6 +56,8 @@ RUN printf '%s\n' \
         'expose_php = Off' \
         'display_errors = Off' \
         'log_errors = On' \
+        'upload_max_filesize = 100M' \
+        'post_max_size = 110M' \
         > /usr/local/etc/php/conf.d/zz-security.ini
 
 WORKDIR /var/www/html
@@ -74,6 +76,7 @@ COPY . .
 COPY --from=frontend /app/public/build ./public/build
 
 RUN composer dump-autoload --no-dev --optimize --no-interaction \
+    && php artisan storage:link \
     && chown -R www-data:www-data storage bootstrap/cache database \
     && chmod -R ug+rwX storage bootstrap/cache database
 
