@@ -45,7 +45,11 @@
             <span class="font-display text-xl font-semibold leading-tight text-botanical-900">Rp {{ number_format((float) $product->harga_produk, 0, ',', '.') }}</span>
         </div>
 
-        <div class="mt-3 grid grid-cols-[0.9fr_1.1fr] gap-2">
+        <div @class([
+            'mt-3 grid gap-2',
+            'grid-cols-[0.9fr_1.1fr]' => auth()->check(),
+            'grid-cols-1' => ! auth()->check(),
+        ])>
             <a href="{{ route('user.catalog.show', $product) }}" class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[#e6f0e8] px-3 text-sm font-semibold text-botanical-900 transition-colors hover:bg-[#d9e9dd] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-botanical-700">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
                 Detail
@@ -59,8 +63,6 @@
                         Tambah
                     </button>
                 </form>
-            @else
-                <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center rounded-full bg-botanical-800 px-3 text-sm font-semibold text-white transition-colors hover:bg-botanical-900">Pesan</a>
             @endauth
         </div>
     </div>

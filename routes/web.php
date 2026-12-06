@@ -17,13 +17,7 @@ use App\Http\Controllers\User\PaymentProofController as UserPaymentProofControll
 use App\Http\Controllers\User\ProfileController as UserProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->route('dashboard');
-    }
-
-    return view('pages.landing');
-})->name('landing');
+Route::get('/', [UserHomeController::class, 'landing'])->name('landing');
 
 Route::get('/ar/{arModel}', [ArExperienceController::class, 'show'])
     ->whereUuid('arModel')

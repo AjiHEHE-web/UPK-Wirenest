@@ -14,7 +14,7 @@
                 <p class="mt-5 max-w-lg text-base leading-7 text-stone-700 sm:text-lg">Bunga kawat bulu yang lembut dan penuh warna, dibuat satu
 per satu untuk menemani momen yang ingin Anda kenang.</p>
                 <a href="{{ route('user.catalog.index') }}" class="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#34873a] px-7 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(65,95,72,.19)] transition hover:bg-botanical-800">
-                    Belanja sekarang
+                    Lihat katalog
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </a>
                 <div class="mt-9 grid max-w-lg grid-cols-3 divide-x divide-botanical-300/80 border-t border-botanical-300/80 pt-5 text-sm">

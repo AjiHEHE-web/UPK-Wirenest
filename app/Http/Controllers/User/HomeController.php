@@ -6,11 +6,26 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
+    public function landing(Request $request): View|RedirectResponse
+    {
+        if ($request->user()) {
+            return redirect()->route('dashboard');
+        }
+
+        return $this->home($request);
+    }
+
     public function __invoke(Request $request): View
+    {
+        return $this->home($request);
+    }
+
+    private function home(Request $request): View
     {
         $featuredProducts = Product::query()
             ->select('id_produk', 'id_kategori', 'name_produk', 'deskripsi_produk', 'harga_produk', 'stock_produk', 'image', 'created_at')

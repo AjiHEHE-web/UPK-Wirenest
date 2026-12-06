@@ -74,28 +74,26 @@
                         </div>
                         <p class="mt-5 text-sm leading-7 text-stone-600">{{ $product->deskripsi_produk ?: 'Buket chenille handmade yang dirangkai dengan penuh perhatian. Hadiah lembut dan tahan lama untuk momen yang berarti.' }}</p>
 
-                        <div class="mt-6 flex flex-wrap items-center gap-3">
-                            @guest
-                                <a href="{{ route('login') }}" class="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-[#34873a] px-5 text-sm font-semibold text-white transition hover:bg-botanical-800">Masuk untuk memesan</a>
-                            @else
-                            @if ($product->stock_produk > 0)
-                                <form method="POST" action="{{ route('user.cart.store', $product) }}" data-ajax-cart class="flex min-w-0 flex-1 flex-wrap gap-2">
-                                    @csrf
-                                    <label for="quantity" class="sr-only">Jumlah</label>
-                                    <input id="quantity" type="number" name="quantity" min="1" max="{{ min(99, $product->stock_produk) }}" value="1" class="h-12 w-20 rounded-full border-line bg-[#fff9fb] text-center text-sm focus:border-botanical-500 focus:ring-botanical-500">
-                                    <button type="submit" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#34873a] px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(65,95,72,.18)] transition hover:bg-botanical-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg> Tambah ke keranjang</button>
-                                </form>
-                            @else
-                                <span class="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-stone-100 px-5 text-sm font-semibold text-stone-500">Stok habis</span>
-                            @endif
+                        @auth
+                            <div class="mt-6 flex flex-wrap items-center gap-3">
+                                @if ($product->stock_produk > 0)
+                                    <form method="POST" action="{{ route('user.cart.store', $product) }}" data-ajax-cart class="flex min-w-0 flex-1 flex-wrap gap-2">
+                                        @csrf
+                                        <label for="quantity" class="sr-only">Jumlah</label>
+                                        <input id="quantity" type="number" name="quantity" min="1" max="{{ min(99, $product->stock_produk) }}" value="1" class="h-12 w-20 rounded-full border-line bg-[#fff9fb] text-center text-sm focus:border-botanical-500 focus:ring-botanical-500">
+                                        <button type="submit" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#34873a] px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(65,95,72,.18)] transition hover:bg-botanical-800"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg> Tambah ke keranjang</button>
+                                    </form>
+                                @else
+                                    <span class="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-stone-100 px-5 text-sm font-semibold text-stone-500">Stok habis</span>
+                                @endif
 
-                            @if ($isFavorite)
-                                <form method="POST" action="{{ route('user.favorites.destroy', $product) }}">@csrf @method('DELETE')<button type="submit" class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#f8e5eb] text-rose-600" aria-label="Hapus dari favorit"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 21-1.45-1.32C5.4 15.05 2 11.97 2 8.2 2 5.12 4.42 2.7 7.5 2.7c1.74 0 3.41.81 4.5 2.09a6.05 6.05 0 0 1 4.5-2.09c3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.85-8.55 11.49L12 21Z"/></svg></button></form>
-                            @else
-                                <form method="POST" action="{{ route('user.favorites.store', $product) }}">@csrf<button type="submit" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-line text-stone-500 transition hover:bg-[#f8e5eb] hover:text-rose-600" aria-label="Tambahkan ke favorit"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 21-1.45-1.32C5.4 15.05 2 11.97 2 8.2 2 5.12 4.42 2.7 7.5 2.7c1.74 0 3.41.81 4.5 2.09a6.05 6.05 0 0 1 4.5-2.09c3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.85-8.55 11.49L12 21Z"/></svg></button></form>
-                            @endif
-                            @endguest
-                        </div>
+                                @if ($isFavorite)
+                                    <form method="POST" action="{{ route('user.favorites.destroy', $product) }}">@csrf @method('DELETE')<button type="submit" class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#f8e5eb] text-rose-600" aria-label="Hapus dari favorit"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 21-1.45-1.32C5.4 15.05 2 11.97 2 8.2 2 5.12 4.42 2.7 7.5 2.7c1.74 0 3.41.81 4.5 2.09a6.05 6.05 0 0 1 4.5-2.09c3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.85-8.55 11.49L12 21Z"/></svg></button></form>
+                                @else
+                                    <form method="POST" action="{{ route('user.favorites.store', $product) }}">@csrf<button type="submit" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-line text-stone-500 transition hover:bg-[#f8e5eb] hover:text-rose-600" aria-label="Tambahkan ke favorit"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 21-1.45-1.32C5.4 15.05 2 11.97 2 8.2 2 5.12 4.42 2.7 7.5 2.7c1.74 0 3.41.81 4.5 2.09a6.05 6.05 0 0 1 4.5-2.09c3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.85-8.55 11.49L12 21Z"/></svg></button></form>
+                                @endif
+                            </div>
+                        @endauth
                     </section>
                 </div>
 
